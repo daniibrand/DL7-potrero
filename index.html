@@ -641,7 +641,7 @@ const iOut=x=>1-(1-x)**3;
 function iFig(t,an,f,dir,ppm,x,y){const p=squad(t,false,0)[3];spr(sprite({...p,id:p.id+'in'},an,f,dir,ppm,.35,.97),x,y)}
 function introBack(lit,dim){const g=ctx,fy=VH*.62|0;g.fillStyle='#1d1738';g.fillRect(0,0,VW,VH);if(!crowdC||introBack.k!=1){mkCrowd(['#7cc4f0','#ffffff'],['#ffe04a','#ff7a68']);introBack.k=1}
  const cr=crowdC[(gT*4|0)&1],ox=-((cr.width-VW)/2|0);g.drawImage(cr,ox,fy-TOPY-18);g.fillStyle=`rgba(29,23,56,${dim})`;g.fillRect(0,0,VW,fy-18);
- g.fillStyle='#f2f0ff';g.fillRect(0,fy-20,VW,20);g.fillStyle='#ff8a72';g.fillRect(0,fy-20,VW,3);let x=-20;for(let i=0;x<VW;i++){const t=ptext(ADS[i%6],['#d8303e','#2d448e','#2a7a48','#5b4aa8'][i%4],8);g.drawImage(t,x,fy-13);x+=t.width+18}
+ g.fillStyle='#f2f0ff';g.fillRect(0,fy-20,VW,20);g.fillStyle='#ff8a72';g.fillRect(0,fy-20,VW,3);const ad=i=>{const k=(i%6+6)%6;return ptext(k==1?'GOLAZO MORATT':ADS[k],['#d8303e','#2d448e','#2a7a48','#5b4aa8'][k%4],8)};let n=1,x=(VW/2|0)-82-ad(1).width;while(x>0)x-=ad(--n).width+18;for(;x<VW;n++){const t=ad(n);g.drawImage(t,x,fy-13);x+=t.width+18}
  for(let i=0;i<16;i++){g.fillStyle=i&1?'#4ca674':'#58b880';const h=VH-fy;g.beginPath();const a=VW/2+(i-8)*VW/9,b=VW/2+(i-8)*VW/4;g.moveTo(a,fy);g.lineTo(a+VW/9+1,fy);g.lineTo(b+VW/4+1,fy+h);g.lineTo(b,fy+h);g.fill()}
  g.fillStyle=`rgba(29,23,56,${dim*.85})`;g.fillRect(0,fy-20,VW,VH-fy+20);
  for(let i=0;i<4;i++){const X=VW*(.14+i*.24)|0,on=lit>i;g.fillStyle='#4a3f8c';g.fillRect(X-1,14,3,fy-TOPY-18>14?fy-TOPY-30:10);for(let r=0;r<2;r++)for(let c=0;c<5;c++){g.fillStyle='#2b2350';g.fillRect(X-17+c*7,4+r*7,6,6);g.fillStyle=on?'#fffbe0':'#5a4f9c';g.fillRect(X-16+c*7,5+r*7,4,4)}
