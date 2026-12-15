@@ -4,6 +4,10 @@ Fútbol arcade en pixel art para celular: 3 contra 3 más arquero en cancha indo
 
 **Jugar:** https://daniibrand.github.io/DL7-potrero/
 
+## Niveles
+
+Principiante, Avanzado y Difícil. Se elige antes de jugar, al terminar un partido o en Opciones. El juego arranca en Principiante.
+
 ## Controles
 
 | | Con la pelota | Sin la pelota | Teclado |
