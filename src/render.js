@@ -44,7 +44,7 @@ let gT=0;const parts=[];
 function drawMatch(dt,rep){gT+=dt;const g=ctx;let S;
  if(rep){const n=M.recEnd||M.rec.length,i=clamp(rep.i,0,n-1);const r=M.rec[i|0];if(!r)return;S={b:{x:r[0],y:r[1],z:r[2],rot:r[3]},trail:r[4],P:r[5].map((q,k)=>({p:M.P[k],x:q[0],y:q[1],dir:q[2],anim:q[3],f:q[4],pw:q[5]})),ghost:r[6]}}
  else S={b:M.ball,trail:M.trail,P:M.P.map(p=>({p,x:p.x,y:p.y,dir:p.dir,anim:p.anim,f:frOf(p),pw:p.pw})),ghost:M.ghost};
- const b=S.b,lx=rep?0:clamp((M.ball.vx||0)*.22,-3.4,3.4),cw=VW/PX/2,tx=clamp(b.x+lx,Math.min(L/2,cw-MX/PX),Math.max(L/2,L-cw+MX/PX)),full=TOPY+W*PX*YS+22,ty=clamp(syW(b.y)-VH*.55,0,Math.max(0,full-VH));
+ const b=S.b,lo=M.owner?M.owner.vx*.42:M.ball.vx*.22;cam.l=(cam.l||0)+((rep?0:clamp(lo,-3.4,3.4))-(cam.l||0))*(1-Math.exp(-dt*5));const lx=cam.l,cw=VW/PX/2,tx=clamp(b.x+lx,Math.min(L/2,cw-MX/PX),Math.max(L/2,L-cw+MX/PX)),full=TOPY+W*PX*YS+22,ty=clamp(syW(b.y)-VH*.55,0,Math.max(0,full-VH));
  const k=1-Math.exp(-dt*(rep?5:4.2));cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
  const sk=M.shake>0?Math.round(Math.sin(gT*90)*M.shake*8):0,ox=Math.round(cam.x*PX+MX-VW/2)+sk,oy=Math.round(cam.y);
  g.fillStyle='#2b2350';g.fillRect(0,0,VW,VH);g.save();g.translate(-ox,-oy);

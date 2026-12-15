@@ -237,9 +237,14 @@ function kickoff(t){const f=[[.7,CY],[10,CY-3.5],[12,CY+4.5],[15.5,CY-1]];M.P.fo
  const me=teamP(M.human<0?0:M.human);if(M.human>=0)M.ctrl=M.P.indexOf(me[t==M.human?3:2])}
 const say=(k,d)=>M.ev.push([k,d]);
 function setAnim(p,a,len){p.anim=a;p.at=0;p.al=len;p.lock=len}
+/* pared más cercana: devuelve la normal hacia afuera si (x,y) está a menos de m metros */
+function wallAt(x,y,m){const cx=x<RC?RC:x>L-RC?L-RC:x,cy=y<RC?RC:y>W-RC?W-RC:y,dx=x-cx,dy=y-cy,r=hyp(dx,dy);return r>RC-m?[dx/r,dy/r,r-(RC-m)]:null}
 /* ---- movimiento con inercia: frena para girar, abre la curva cuando pica ---- */
 function steer(p,dx,dy,run,dt){
- let m=Math.min(1,hyp(dx,dy));const has=M.owner==p,s=hyp(p.vx,p.vy);
+ const has=M.owner==p;let m=Math.min(1,hyp(dx,dy));
+ // contra la pared no empuja: se desliza a lo largo
+ const wl=p.gk||Math.abs(p.y-CY)<GW/2-.2&&(p.x<2||p.x>L-2)?null:wallAt(p.x,p.y,has?.78:.45);if(wl){const c=dx*wl[0]+dy*wl[1];if(c>0){dx-=c*wl[0];dy-=c*wl[1];const t=hyp(dx,dy);if(t<.22*m)m=dx=dy=0;else{const k=m*Math.sqrt(t/m);dx*=k/t;dy*=k/t;m=k}}const v=p.vx*wl[0]+p.vy*wl[1];if(v>0){p.vx-=v*wl[0];p.vy-=v*wl[1];if(hyp(p.vx,p.vy)>.6)p.h=Math.atan2(p.vy,p.vx)}}
+ const s=hyp(p.vx,p.vy);
  if(run&&m>.3&&p.sta>0&&!p.tired){p.sta-=dt*(p.pw&&p.pk=='turbo'?0:has?.2:.24)*(p.t==M.human&&!M.diff?.6:1);if(p.sta<=0){p.sta=0;p.tired=1}}else{p.sta=Math.min(1,p.sta+dt*(s<2?.22:.13));run=0;if(p.sta>.25)p.tired=0}
  p.run=run;let top=(run?7.9:5.3)*p.sp*(has?.93:1)*(p.gk?.9:1);if(p.pw)top*=p.pk=='turbo'?1.65:1.2;if(p.t!=M.human&&!p.gk&&M.human>=0)top*=DIFF[M.diff].sp;
  const want=Math.atan2(dy,dx);let tgt=top*m;
@@ -256,13 +261,13 @@ function ballStep(dt){const b=M.ball;if(b.sp){const s=hyp(b.vx,b.vy)||1,nx=-b.vy
  b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;const s=hyp(b.vx,b.vy);b.rot+=s*dt*2.2;
  if(b.z>0||b.vz>0){b.vz-=G*dt;if(b.z<=0&&b.vz<0){b.z=0;if(b.vz<-1.6){b.vz*=-.56;b.vx*=.9;b.vy*=.9;if(Math.abs(b.vz)>1.5)say('bounce',s)}else b.vz=0}}
  else if(s>0){const n=Math.max(0,s-(.9+.32*s)*dt);b.vx*=n/s;b.vy*=n/s}
- const inY=Math.abs(b.y-CY)<GW/2-BR&&b.z<GH-.1,hit=f=>{if(f>3){say('wall',f);b.sp=0}};
+ const inY=Math.abs(b.y-CY)<GW/2-BR&&b.z<GH-.1,ow=M.owner&&!M.owner.gk,re=ow?0:1,hit=f=>{if(f>3&&!ow){say('wall',f);b.sp=0}};
  if(b.in){// dentro de la red
   const X=b.in==1?L:0,d=b.in==1?1:-1;if((b.x-X)*d>1.15){b.x=X+d*1.15;b.vx*=-.15}if((b.x-X)*d<.2){b.x=X+d*.2;b.vx=Math.abs(b.vx)*d*.2}if(Math.abs(b.y-CY)>GW/2-.2){b.y=CY+Math.sign(b.y-CY)*(GW/2-.2);b.vy*=-.2}if(b.z>GH-.2){b.z=GH-.2;b.vz=0}b.vx*=1-2*dt;b.vy*=1-2*dt;return}
  for(const[X,d]of[[0,-1],[L,1]]){const o=(b.x-X)*d;if(o>-BR){if(inY||(o>.05&&b.z<GH)){if(o>.2&&M.state=='play'){b.in=d;goal(d==1?0:1)}else if(M.state!='play'&&o>.2)b.in=d}
-   else{const ay=Math.abs(Math.abs(b.y-CY)-GW/2);if((ay<.17&&b.z<GH)||(Math.abs(b.z-GH)<.17&&Math.abs(b.y-CY)<GW/2)){say('post');M.shake=.15;b.vy+=rnd(-3,3)}else hit(Math.abs(b.vx));b.x=X-d*BR;b.vx=-d*Math.abs(b.vx)*.72}}}
- if(b.y<BR){b.y=BR;hit(Math.abs(b.vy));b.vy=Math.abs(b.vy)*.74}if(b.y>W-BR){b.y=W-BR;hit(Math.abs(b.vy));b.vy=-Math.abs(b.vy)*.74}
- for(const cx of[RC,L-RC])for(const cy of[RC,W-RC]){const dx=b.x-cx,dy=b.y-cy;if((cx==RC?dx<0:dx>0)&&(cy==RC?dy<0:dy>0)){const r=hyp(dx,dy);if(r>RC-BR){const nx=dx/r,ny=dy/r,v=b.vx*nx+b.vy*ny;b.x=cx+nx*(RC-BR);b.y=cy+ny*(RC-BR);if(v>0){hit(v);b.vx-=1.74*v*nx;b.vy-=1.74*v*ny}}}}
+   else{const ay=Math.abs(Math.abs(b.y-CY)-GW/2);if((ay<.17&&b.z<GH)||(Math.abs(b.z-GH)<.17&&Math.abs(b.y-CY)<GW/2)){say('post');M.shake=.15;b.vy+=rnd(-3,3)}else hit(Math.abs(b.vx));b.x=X-d*BR;b.vx=-d*Math.abs(b.vx)*.72*re}}}
+ if(b.y<BR){b.y=BR;hit(Math.abs(b.vy));b.vy=Math.abs(b.vy)*.74*re}if(b.y>W-BR){b.y=W-BR;hit(Math.abs(b.vy));b.vy=-Math.abs(b.vy)*.74*re}
+ for(const cx of[RC,L-RC])for(const cy of[RC,W-RC]){const dx=b.x-cx,dy=b.y-cy;if((cx==RC?dx<0:dx>0)&&(cy==RC?dy<0:dy>0)){const r=hyp(dx,dy);if(r>RC-BR){const nx=dx/r,ny=dy/r,v=b.vx*nx+b.vy*ny;b.x=cx+nx*(RC-BR);b.y=cy+ny*(RC-BR);if(v>0){hit(v);b.vx-=(1+.74*re)*v*nx;b.vy-=(1+.74*re)*v*ny}}}}
  if(b.z>5){b.z=5;b.vz=-Math.abs(b.vz)*.4}}
 function inside(p){p.x=clamp(p.x,.35,L-.35);p.y=clamp(p.y,.35,W-.35);for(const cx of[RC,L-RC])for(const cy of[RC,W-RC]){const dx=p.x-cx,dy=p.y-cy;if((cx==RC?dx<0:dx>0)&&(cy==RC?dy<0:dy>0)){const r=hyp(dx,dy);if(r>RC-.35){p.x=cx+dx/r*(RC-.35);p.y=cy+dy/r*(RC-.35)}}}}
 /* ---- acciones ---- */
@@ -360,9 +365,9 @@ function dribble(p,dt){const b=M.ball,s=hyp(p.vx,p.vy),dx=b.x-p.x,dy=b.y-p.y,e=h
  if(b.z>.5){if(e>1.5){M.owner=null;return}b.vx=p.vx;b.vy=p.vy;return}
  if(e>(s>6.5?2.2:1.6)){M.owner=null;return}
  const a=p.h,run=s>6,pg=p.pw&&p.pk=='gambeta';
- if(s<1.2){const tx=p.x+Math.cos(p.dir)*.42,ty=p.y+Math.sin(p.dir)*.42;b.vx=(tx-b.x)*9;b.vy=(ty-b.y)*9;p.touch=0;return}
+ if(s<1.2){let tx=p.x+Math.cos(p.dir)*.42,ty=p.y+Math.sin(p.dir)*.42;const w=wallAt(tx,ty,.24);if(w&&Math.abs(ty-CY)>GW/2-.3){tx-=w[0]*w[2];ty-=w[1]*w[2]}b.vx=(tx-b.x)*9;b.vy=(ty-b.y)*9;p.touch=0;return}
  const turn=Math.abs(angd(Math.atan2(b.vy,b.vx),a));
- if(p.touch<=0||(turn>.38&&e<1.05)||pg){const T=pg?.08:run?.4:.25,ld=pg?.5:run?1.2:.66,tx=p.x+p.vx*T+Math.cos(a)*ld,ty=p.y+p.vy*T+Math.sin(a)*ld;const k=1+.16*T;b.vx=(tx-b.x)/T*k;b.vy=(ty-b.y)/T*k;const bs=hyp(b.vx,b.vy),mx=s*1.5+2.4;if(bs>mx){b.vx*=mx/bs;b.vy*=mx/bs}if(p.touch<=0)say('touch');p.touch=T}}
+ if(p.touch<=0||(turn>.38&&e<1.05)||pg){const T=pg?.08:run?.4:.25,ld=pg?.5:run?1.2:.66;let tx=p.x+p.vx*T+Math.cos(a)*ld,ty=p.y+p.vy*T+Math.sin(a)*ld;if(Math.abs(ty-CY)>GW/2-.3||tx>1&&tx<L-1){const w=wallAt(tx,ty,.32);if(w){tx-=w[0]*w[2];ty-=w[1]*w[2]}}const k=1+.16*T;b.vx=(tx-b.x)/T*k;b.vy=(ty-b.y)/T*k;const bs=hyp(b.vx,b.vy),mx=s*1.5+2.4;if(bs>mx){b.vx*=mx/bs;b.vy*=mx/bs}if(p.touch<=0)say('touch');p.touch=T}}
 function contacts(dt){const b=M.ball,o=M.owner;if(o&&o.gk)return;const s=hyp(b.vx,b.vy);
  let bp=null,bd=9;for(const p of M.P){if(p.cd>0||p==o)continue;const e=hyp(b.x-p.x,b.y-p.y);
   if(p.slideHit&&p.anim=='slide'&&p.at<.45){const fx=p.x+Math.cos(p.dir)*.6,fy=p.y+Math.sin(p.dir)*.6;if(b.z<.6&&hyp(b.x-fx,b.y-fy)<.72&&!(o&&o.pw)&&!(o&&o.t==p.t)){p.slideHit=0;p.cd=.1;if(o){M.stats[p.t].st++;addSup(p.t,.1);o.cd=.55;if(hyp(o.x-p.x,o.y-p.y)<.95&&rnd()<.6)fall(o,.75)}M.owner=null;M.last=p.t;M.passTo=null;M.shot=null;const a=p.dir+rnd(-.35,.35);b.vx=Math.cos(a)*5.6;b.vy=Math.sin(a)*5.6;b.vz=rnd(0,1.4);say('tackle');M.fx.push({k:'puff',x:b.x,y:b.y,t:0});return}
@@ -472,7 +477,7 @@ let gT=0;const parts=[];
 function drawMatch(dt,rep){gT+=dt;const g=ctx;let S;
  if(rep){const n=M.recEnd||M.rec.length,i=clamp(rep.i,0,n-1);const r=M.rec[i|0];if(!r)return;S={b:{x:r[0],y:r[1],z:r[2],rot:r[3]},trail:r[4],P:r[5].map((q,k)=>({p:M.P[k],x:q[0],y:q[1],dir:q[2],anim:q[3],f:q[4],pw:q[5]})),ghost:r[6]}}
  else S={b:M.ball,trail:M.trail,P:M.P.map(p=>({p,x:p.x,y:p.y,dir:p.dir,anim:p.anim,f:frOf(p),pw:p.pw})),ghost:M.ghost};
- const b=S.b,lx=rep?0:clamp((M.ball.vx||0)*.22,-3.4,3.4),cw=VW/PX/2,tx=clamp(b.x+lx,Math.min(L/2,cw-MX/PX),Math.max(L/2,L-cw+MX/PX)),full=TOPY+W*PX*YS+22,ty=clamp(syW(b.y)-VH*.55,0,Math.max(0,full-VH));
+ const b=S.b,lo=M.owner?M.owner.vx*.42:M.ball.vx*.22;cam.l=(cam.l||0)+((rep?0:clamp(lo,-3.4,3.4))-(cam.l||0))*(1-Math.exp(-dt*5));const lx=cam.l,cw=VW/PX/2,tx=clamp(b.x+lx,Math.min(L/2,cw-MX/PX),Math.max(L/2,L-cw+MX/PX)),full=TOPY+W*PX*YS+22,ty=clamp(syW(b.y)-VH*.55,0,Math.max(0,full-VH));
  const k=1-Math.exp(-dt*(rep?5:4.2));cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k;
  const sk=M.shake>0?Math.round(Math.sin(gT*90)*M.shake*8):0,ox=Math.round(cam.x*PX+MX-VW/2)+sk,oy=Math.round(cam.y);
  g.fillStyle='#2b2350';g.fillRect(0,0,VW,VH);g.save();g.translate(-ox,-oy);
