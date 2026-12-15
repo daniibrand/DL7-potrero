@@ -49,13 +49,13 @@ function fig(look,kit,P,dir,ppm,YS=.5,UZ=.92){
  const pr=p=>{const[f,s,u0]=rot(p),u=u0+up,x=f*ca-s*sa,y=f*sa+s*ca;return[ox+x*ppm,oy+y*YS*ppm-u*ppm*UZ,y+u*.25]};
  let id=0;
  const put=(i,c)=>{px[i*4]=c[0];px[i*4+1]=c[1];px[i*4+2]=c[2];px[i*4+3]=255};
- function cap(A,B,r0,r1,col,fn){id++;const a=pr(A),b=pr(B),R0=Math.max(r0*ppm,.85),R1=Math.max(r1*ppm,.85),R=Math.max(R0,R1),dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1e-6;
+ function cap(A,B,r0,r1,col,fn,sh=-.12){id++;const a=pr(A),b=pr(B),R0=Math.max(r0*ppm,.85),R1=Math.max(r1*ppm,.85),R=Math.max(R0,R1),dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1e-6;
   for(let y=Math.max(0,Math.floor(Math.min(a[1],b[1])-R));y<=Math.min(S-1,Math.ceil(Math.max(a[1],b[1])+R));y++)
   for(let x=Math.max(0,Math.floor(Math.min(a[0],b[0])-R));x<=Math.min(S-1,Math.ceil(Math.max(a[0],b[0])+R));x++){
    const t=clamp(((x+.5-a[0])*dx+(y+.5-a[1])*dy)/L,0,1),r=lerp(R0,R1,t),ex=x+.5-a[0]-dx*t,ey=y+.5-a[1]-dy*t,d=ex*ex+ey*ey;if(d>r*r)continue;
    const nz=Math.sqrt(r*r-d)/r,z=lerp(a[2],b[2],t)+nz*r/ppm,i=y*S+x;if(z<dep[i])continue;
    const nx=ex/r,ny=ey/r,l=-nx*.45-ny*.65+nz*.35;let c=col;if(fn)c=fn(nx,ny,nz,t,x,y)||col;
-   dep[i]=z;own[i]=id;put(i,ramp(c)[l>.62?0:l>-.12?1:2])}}
+   dep[i]=z;own[i]=id;put(i,ramp(c)[l>.62?0:l>sh?1:2])}}
  const m3=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],t)),skin=look.skin;
  legs.forEach(([h,k,a,t])=>{cap(k,a,.07,.058,skin);cap(h,k,.095,.07,skin);cap(h,m3(h,k,.62),.125,.12,kit.sh);cap(m3(k,a,.22),a,.074,.064,kit.so);cap(a,t,.062,.055,look.boot||'#2a2440')});
  const pat=g=>(nx,ny,nz,t)=>{const s=g*.085+(-nx*sa+nz*ca)*.14;
@@ -74,11 +74,11 @@ function fig(look,kit,P,dir,ppm,YS=.5,UZ=.92){
   if(hr=='bald')return skin;if(hr=='mohawk')return u>.45&&Math.abs(-nx*sa+nz*ca)<.4?hc:u>.5&&f<.3?null||skin:skin;
   if(hr=='long')return u>.36||f<.12?hc:skin;if(hr=='afro')return u>.2||f<.25?hc:skin;
   return u>.42||(f<-.05&&u>-.45)?hc:skin};
- cap(head,head,H,H,skin,hf);
+ cap(head,head,H,H,skin,hf,ppm>30?-.5:-.12);
  if(hr=='bun'){cap([head[0]-.15,0,head[2]+.13],[head[0]-.15,0,head[2]+.13],.07,.07,hc)}
  if(hr=='long')cap([head[0]-.1,0,head[2]-.02],[head[0]-.13,0,head[2]-.2],.12,.08,hc);
  // ojos
- const es=Math.max(1,Math.round(ppm*.035));[1,-1].forEach(g=>{const p=pr([head[0]+.16,g*.07,head[2]+.005]),c=pr(head);if(sa*.9+ca*0>-.15&&p[2]>c[2]+.02||Math.abs(ca)>.9&&g*ca>0){const x=p[0]|0,y=p[1]|0;for(let j=0;j<es+(ppm>30?1:0);j++)for(let i=0;i<es;i++){const k=(y+j)*S+x+i;if(px[k*4+3])put(k,[36,24,56])}}});
+ const es=Math.max(1,Math.round(ppm*.035));[1,-1].forEach(g=>{const p=pr([head[0]+.16,g*.07,head[2]+.005]),c=pr(head);if(sa*.9+ca*0>-.15&&p[2]>c[2]+.02||Math.abs(ca)>.9&&g*ca>0){const x=p[0]|0,y=p[1]|0;if(ppm>30){const w=es+Math.max(1,es*.5|0),h=es+Math.max(1,es*.5|0),y0=y-(ppm*.03|0),R=(X,Y,W,H,c)=>{for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=(Y+j)*S+X+i;if(px[k*4+3]&&hyp(X+i-c0[0],Y+j-c0[1])<H0)put(k,c)}},c0=c,H0=.16*ppm,x0=Math.round(p[0]-w/2);R(x0,y0,w,h,[255,255,255]);R(x0+(ca>.25?w-es:ca<-.25?0:(w-es)>>1),y0+h-es,es,es,[36,24,56]);R(x0,y0-Math.max(2,es*.7|0)-1,w,Math.max(1,es*.4|0),ramp(hr=='bald'?'#3a2430':hc)[2]);return}for(let j=0;j<es+(ppm>30?1:0);j++)for(let i=0;i<es;i++){const k=(y+j)*S+x+i;if(px[k*4+3])put(k,[36,24,56])}}});
  // número en la espalda (solo en grande)
  if(kit.num!=null&&ppm>34&&sa<-.5){const c=pr([chest[0]-.1,0,chest[2]-.06]),k=Math.max(1,Math.round(ppm/26)),s=String(kit.num),w=s.length*4*k-k;[...s].forEach((d,n)=>DIGITS[d].forEach((row,r)=>{for(let b=0;b<3;b++)if(row>>(2-b)&1)for(let j=0;j<k;j++)for(let i=0;i<k;i++)put(Math.round(c[1]-k*2+r*k+j)*S+Math.round(c[0]-w/2+n*4*k+b*k+i),q9(hex(kit.nc||'#ffffff')))}))}
  // contorno y pliegues

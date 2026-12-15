@@ -1,6 +1,6 @@
 """Arma index.html (un solo archivo) a partir de src/ y fonts/. Uso: python3 build.py"""
 import base64
-s = ''.join(open(f'src/{f}.js', encoding='utf-8').read() + '\n' for f in ['gfx', 'teams', 'match', 'render', 'fk', 'audio', 'ui'])
+s = ''.join(open(f'src/{f}.js', encoding='utf-8').read() + '\n' for f in ['gfx', 'teams', 'match', 'render', 'fk', 'audio', 'music', 'intro', 'ui'])
 assert '</script' not in s
 def ff(n, g):
     b = base64.b64encode(open(f'fonts/{g}-latin-400-normal.woff2', 'rb').read()).decode()
