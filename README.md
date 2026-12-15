@@ -1,2 +1,24 @@
-# DL7-potrero
-Super potrero
+# Súper Potrero
+
+Fútbol arcade en pixel art para celular: 3 contra 3 más arquero en cancha indoor, tiros libres con efecto y barrera, y torneos de 16 selecciones.
+
+**Jugar:** https://daniibrand.github.io/DL7-potrero/
+
+## Controles
+
+| | Con la pelota | Sin la pelota | Teclado |
+|---|---|---|---|
+| Botón 1 | Pase | Barrida | J |
+| Botón 2 | Patear (mantener para cargar) | Marcar (mantener) | K |
+| Botón 3 | Súper (con la barra llena) | Correr | L |
+
+- Mover: arrastrá el dedo en la mitad izquierda, o flechas / WASD. Llevá la palanca más allá del borde (o Shift) para picar con la pelota.
+- Tiros libres: arrastrá para apuntar, mové el punto sobre la pelota para dar efecto y mantené Patear para cargar.
+
+Las copas, los récords y los nombres de los jugadores se guardan en el navegador de cada persona.
+
+## Desarrollo
+
+El juego es un solo archivo, `index.html`, que se genera desde `src/` con `python3 build.py`. No editar `index.html` a mano.
+
+Tipografías: Press Start 2P y Jersey 15, con sus licencias en `fonts/`.
