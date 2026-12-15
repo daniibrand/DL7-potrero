@@ -9,7 +9,7 @@ const fkP=(x,y,z)=>{const c=F.cam,a=x-c.x,b=y-c.y,d=Math.max(.5,a*c.fx+b*c.fy),k
 const fkAt=(a,b)=>[F.bx+F.cam.fy*a+F.cam.fx*b,-F.cam.fx*a+F.cam.fy*b];
 const wallS=b=>(b.x-F.bx)*F.wn[0]+b.y*F.wn[1];
 /* o: {t equipo que patea, r rival, lv 0..10, human, sup} */
-function newFK(o){const lv=o.lv||0,sp=o.D?o:spotNext(2),D=sp.D,bx=sp.bx,n=o.n??clamp(3+(lv/2|0),3,5);
+function newFK(o){const lv=o.lv||0,sp=o.D?o:spotNext(2),D=sp.D,bx=sp.bx,n=o.n??(o.easy?2:clamp(3+(lv/3|0),3,5));
  const side=bx>=0?1:-1,tx=side*GX*.52-bx,th=hyp(tx,D),wn=[tx/th,D/th],dg=hyp(bx,D);// la barrera tapa el palo más cercano
  F={o,lv,D,bx,wn,wall:Array.from({length:n},(_,i)=>{const l=(i-(n-1)/2)*.56;return{l,x:bx+wn[0]*WD+wn[1]*l,y:wn[1]*WD-wn[0]*l,hit:0,j:rnd(.9,1.1)}}),ph:'aim',t:0,ax:-side*2.6,az:1.5,sx:0,sy:0,pw:0,ch:0,b:{x:bx,y:0,z:.11,rot:0},k:{x:-side*-2.1,z:0,v:0,vx:0,an:'ready',at:0,d:0},res:null,sup:o.sup||0,useS:0,trail:[],bon:o.target?{x:pick([-1,1])*rnd(2.2,3),z:rnd(.6,1.9)}:null,tf:o.tf||0,par:[]};
  F.k.x=side*-.5;F.k.x0=F.k.x;
@@ -34,11 +34,11 @@ function fkStep(dt){if(!F)return;F.t+=dt;const b=F.b,k=F.k;k.at+=dt;
   if(F.trail.length<90)F.trail.push([b.x,b.y,b.z]);
   if(os<WD&&wallS(b)>=WD&&!b.back){const lat=(b.x-F.bx)*F.wn[1]-b.y*F.wn[0];const jz=wallJ();for(const w of F.wall)if(Math.abs(lat-w.l)<.31&&b.z<1.76+jz*w.j&&b.z>jz*w.j-.1){if(F.useS){w.hit=1;b.vx+=rnd(-.5,.5)}else{w.hit=.4;b.back=1;b.vy*=-.3;b.vx=-b.vx*.3+rnd(-3,3);b.vz=rnd(1,4);b.cx=b.cz=0;fkEnd('wall');say2('block');break}}}
   // arquero
-  const vmax=2.1+F.lv*.1+(F.o.kd||0),left=(F.D-.4-b.y)/Math.max(1,b.vy);const react=(F.useS?.5:.42)-F.lv*.013;
+  const ea=F.o.human?F.o.easy?1:F.o.mid?.6:0:0,vmax=2.1+F.lv*.1-ea*1.1,left=(F.D-.4-b.y)/Math.max(1,b.vy);const react=(F.useS?.5:.42)-F.lv*.013+ea*.2;
   if(!b.back&&F.wt>react&&left>-.02&&!k.out){const seen=clamp(.1+F.lv*.04+(1-left/F.T)*.4,0,1),px=b.x+b.vx*left+.5*b.cx*left*left*seen+F.err*left*2,pz=b.z+b.vz*left+.5*(-9.8+b.cz)*left*left,dx=px-k.x;
    if(!k.d){k.x+=clamp(dx*5,-vmax,vmax)*s;k.an=Math.abs(dx)>.15?'shuffle':'ready';if(left<.36&&Math.abs(dx)>.6&&Math.abs(px)<GX+1.2){k.d=Math.sign(dx);k.an=k.d<0?'diveR':'diveL';k.at=0;k.v=clamp(dx/Math.max(.2,left)*.8,-3.3-F.lv*.12,3.3+F.lv*.12)}else if(left<.2&&pz>1.9&&Math.abs(dx)<=.6&&!k.j){k.j=1;k.an='header';k.at=0}}}
   if(k.d){k.x+=k.v*s;k.v*=1-1.4*s}
-  if(oy<F.D-.4&&b.y>=F.D-.4&&!b.back&&!k.out){const dx=b.x-k.x,r=k.d?(Math.sign(dx)==k.d?1.22:.35):.55,hz=k.d?b.z<2.25:b.z<2.3;if(Math.abs(dx)<r&&hz){const pf=F.useS?.85:clamp((F.pw-.62)*.9+(Math.abs(dx)>1?.22:0)+(b.z>1.95?.2:0),.02,.6);if(rnd()>pf){k.out=1;b.back=1;const c=Math.abs(dx)<.5&&F.pw<.6;b.vy=c?0:-b.vy*.22;b.vx=c?0:b.vx*.3+Math.sign(dx)*rnd(3,6);b.vz=c?0:rnd(1,4);b.cx=b.cz=0;if(c){b.held=1}fkEnd('save')}else if(F.useS){k.an='down';k.at=0;k.out=1}}}
+  if(oy<F.D-.4&&b.y>=F.D-.4&&!b.back&&!k.out){const dx=b.x-k.x,r=k.d?(Math.sign(dx)==k.d?1.22-ea*.4:.35):.55-ea*.1,hz=k.d?b.z<2.25:b.z<2.3;if(Math.abs(dx)<r&&hz){const pf=F.useS?.85:clamp((F.pw-.62)*.9+(Math.abs(dx)>1?.22:0)+(b.z>1.95?.2:0),.02,.6);if(rnd()>pf){k.out=1;b.back=1;const c=Math.abs(dx)<.5&&F.pw<.6;b.vy=c?0:-b.vy*.22;b.vx=c?0:b.vx*.3+Math.sign(dx)*rnd(3,6);b.vz=c?0:rnd(1,4);b.cx=b.cz=0;if(c){b.held=1}fkEnd('save')}else if(F.useS){k.an='down';k.at=0;k.out=1}}}
   // arco
   if(oy<F.D&&b.y>=F.D&&!b.back){const ix=Math.abs(b.x),po=(Math.abs(ix-GX)<.15&&b.z<GZ+.1)||(Math.abs(b.z-GZ)<.15&&ix<GX+.1);
    if(po){const inn=rnd()<.35&&ix<GX+.04&&b.z<GZ+.04;say2('post');F.sh=.25;if(inn){b.vx*=-.5;b.vz=-2;b.x=clamp(b.x,-GX+.15,GX-.15);b.z=Math.min(b.z,GZ-.15);F.po=1;fkGoal()}else{b.back=1;b.vy*=-.45;b.vx+=rnd(-3,3);b.vz=rnd(-1,3);b.cx=b.cz=0;fkEnd('postout')}}
@@ -47,7 +47,7 @@ function fkStep(dt){if(!F)return;F.t+=dt;const b=F.b,k=F.k;k.at+=dt;
   if(b.held){b.x=k.x+(k.d||0)*.9;b.y=F.D-.6}
   if(!F.res&&(F.t>3||b.vy<2&&F.t>1))fkEnd('out')}
  if(F.sh)F.sh=Math.max(0,F.sh-dt);if(F.res){F.rt+=dt;if(F.res=='goal'&&F.rt>.5&&!F.cel)F.cel=1}}
-const wallJ=()=>{const t=(F.wt||0)-.16;return t>0&&t<.62?.34*Math.sin(t/.62*Math.PI):0};
+const wallJ=()=>{if(F.o.easy&&F.o.human)return 0;const t=(F.wt||0)-.16;return t>0&&t<.62?.34*Math.sin(t/.62*Math.PI):0};
 function fkGoal(){F.in=1;const b=F.b,cor=(Math.abs(b.x)/GX)**2*.6+(b.z>1.7?.4:b.z<.5?.2:0),cv=Math.min(1,Math.abs(F.sx)),pts=[['Gol',100]];if(cor>.62)pts.push(['Al ángulo',Math.round(cor*10)*10]);if(cv>.35)pts.push(['Con efecto',Math.round(cv*8)*10]);if(F.D>23)pts.push(['De lejos',Math.round(F.D-20)*10]);if(F.po)pts.push(['Pegó en el palo',50]);if(F.bon&&hyp(b.x-F.bon.x,b.z-F.bon.z)<.75)pts.push(['¡Al blanco!',150]);F.pts=pts;F.gz=[b.x,b.z];fkEnd('goal')}
 function fkTurf(){const w=Math.ceil(VW),h=Math.ceil(VH),c=mkc(w,h),g=c.getContext('2d'),A=[q9(hex('#58b880')),q9(hex('#4ca674'))],cl=[244,251,240],im=g.createImageData(w,h),D=im.data,f=816*VH/280,C=F.cam,ay=Math.abs(C.fy),ax=Math.abs(C.fx);
  for(let y=Math.ceil(F.hz)+1;y<h;y++){const d=C.h*f/(y-F.hz),k=f/d,t0=Math.max(.07,.9/k),tv=Math.max(.07,d*d/(C.h*f)*.6),tY=tv*ay+t0*ax,tX=t0*ay+tv*ax;for(let x=0;x<w;x++){const l=(x-VW/2)/k,X=C.x+C.fx*d+C.fy*l,Y=C.y+C.fy*d-C.fx*l,yy=F.D-Y,aX=Math.abs(X);let col=A[Math.floor((Y-F.D)/2.75)&1];
