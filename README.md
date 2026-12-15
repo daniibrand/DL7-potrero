@@ -10,16 +10,18 @@ Principiante, Avanzado y Difícil. Se elige antes de jugar, al terminar un parti
 
 ## Controles
 
-| | Con la pelota | Sin la pelota | Teclado |
+| | Con la pelota | Sin la pelota | Teclado (se puede cambiar) |
 |---|---|---|---|
-| Botón 1 | Pase | Barrida | J |
-| Botón 2 | Patear (mantener para cargar) | Marcar (mantener) | K |
-| Botón 3 | Súper (con la barra llena) | Correr | L |
+| Botón 1 | Pase | Barrida | L |
+| Botón 2 | Patear (mantener para cargar) | Marcar (mantener) | Ñ |
+| Botón 3 | Súper (con la barra llena) | Correr | [ (a la derecha de la Ñ) |
 
-- Mover: arrastrá el dedo en la mitad izquierda, o flechas / WASD. Llevá la palanca más allá del borde (o Shift) para picar con la pelota.
+- Mover: arrastrá el dedo en la mitad izquierda, o flechas. Llevá la palanca más allá del borde (o Shift) para picar con la pelota.
 - Tiros libres: arrastrá para apuntar, mové el punto sobre la pelota para dar efecto y mantené Patear para cargar.
 
 Las copas, los récords y los nombres de los jugadores se guardan en el navegador de cada persona.
+
+En PC se juega entero con el teclado: los menús van con flechas y Enter, Esc pausa, y en **Configurar teclado** cada uno elige sus teclas.
 
 ## Desarrollo
 
